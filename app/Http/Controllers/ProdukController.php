@@ -14,9 +14,11 @@ class ProdukController extends Controller
     {
         // 1. eloquent
         $produks = Produk::orderBy('id', 'desc')->get(); // SELECT * FROM Produks;
+
         // 2. Raw Query
         // $produks = DB::select("SELECT * FROM Produks ORDER by id DESC");
-
+        // Alpha testing
+        // Beta testing
         return view('barang.index', compact('produks'));
     }
 
@@ -25,27 +27,33 @@ class ProdukController extends Controller
         return view('barang.create');
     }
 
-    public function edit($id){
+    public function edit($id)
+    {
         // SELECT * FROM produks where id = $id;
         $detailBarang = Produk::findOrFail($id);
+
         return view('barang.edit', compact('detailBarang'));
     }
 
-    public function trash($id){
-        $produk = Produk::findOrFail($id);  
+    public function trash($id)
+    {
+        $produk = Produk::findOrFail($id);
         $produk->delete();
     }
 
     public function show($id)
     {
 
-        //$detailBarang = DB::select("SELECT * FROM produks WHERE id = ".$id."")[0];
+        // $detailBarang = DB::select("SELECT * FROM produks WHERE id = ".$id."")[0];
         $detailBarang = Produk::findOrFail($id);
+
         return view('barang.detail', compact('detailBarang'));
     }
 
-    public function update(Produk $produk){
-        Produk::where('id',$id)->update(['nama_produk'=>'Updated title', 'deskripsi'=> '', 'harga'=>'', 'stok' => '']);
+    public function update(Produk $produk)
+    {
+        Produk::where('id', $id)->update(['nama_produk' => 'Updated title', 'deskripsi' => '', 'harga' => '', 'stok' => '']);
+
         return redirect('produks')->with(['success' => 'Data berhasil ditambah']);
     }
 
@@ -56,15 +64,15 @@ class ProdukController extends Controller
                             '".$request->deskripsi."',
                             ".$request->harga.",
                             ".$request->stok.")");*/
-         
+
         // rule
-        
+
         $validator = Validator::make($request->all(),
             [
-                'nama_produk'   => 'required|string|min:3',
-                'deskripsi'     => 'required|string|min:10',
-                'harga'         => 'required|numeric',
-                'stok'          => 'required|numeric',
+                'nama_produk' => 'required|string|min:3',
+                'deskripsi' => 'required|string|min:10',
+                'harga' => 'required|numeric',
+                'stok' => 'required|numeric',
             ]);
         // Jika gagal validasi
         if ($validator->fails()) {
@@ -73,7 +81,7 @@ class ProdukController extends Controller
                 ->withInput();
         }
         // jika validasi input berhasil
-        else{
+        else {
             $validated = $validator->validated();
 
             Produk::create($validated);

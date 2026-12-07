@@ -16,10 +16,10 @@ class ProdukController extends Controller
     public function index()
     {
         //
-        return response()->json([
-            'success' => true,
-            'data' => Produk::orderBy('created_at', 'desc')->get()
-        ]);
+        $produks = Produk::orderBy('created_at', 'desc')->paginate(15);
+
+        return ProdukResource::collection($produks)
+            ->additional(['success' => true]);
     }
 
     /**
@@ -64,7 +64,38 @@ class ProdukController extends Controller
      */
     public function update(Request $request, string $id)
     {
-        //
+        $produk = Produk::find($id);
+
+        if (! $produk) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Produk tidak ditemukan',
+                'data' => null
+            ], 404);
+        }
+
+        $validator = Validator::make(
+            $request->all(), [
+            'nama_produk' => 'required|string|min:3',
+            'harga' => 'required|numeric',
+            'stok' => 'required|numeric',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Silahkan isi semua field',
+                'data' => $validator->errors()
+            ], 422);
+        }
+
+        $produk->update($validator->validated());
+
+        return response()->json([
+            'success' => true,
+            'message' => 'Data berhasil diubah',
+            'data' => $produk->fresh()
+        ], 200);
     }
 
     /**

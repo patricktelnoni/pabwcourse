@@ -19,7 +19,7 @@ class ProdukResource extends JsonResource
             'nama_produk'   => $this->nama_produk,
             'harga'         => "Rp.".number_format($this->harga, 0, ',', '.'),
             'deskripsi'     => $this->deskripsi,
-            'jumlah_stok'   => $this->jumlah_stok,
+            'stok'          => $this->stok,
             'gambar'        => $this->gambar,
         ];
     }
